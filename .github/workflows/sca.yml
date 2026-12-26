@@ -33,9 +33,12 @@ jobs:
           cd backend
           govulncheck ./...
 
+      # Pinned: with @latest a new gosec release changes the scan result
+      # without any code change (v2.31.0 added G201 alert #2). Bump it on
+      # purpose, in its own PR.
       - name: Install gosec
         run: |
-          go install github.com/securego/gosec/v2/cmd/gosec@latest
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.31.0
 
       # gosec exits non-zero when it finds issues, by design. Findings are
       # surfaced via the SARIF upload/code scanning tab below, not by
