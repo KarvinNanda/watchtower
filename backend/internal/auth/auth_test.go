@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -408,7 +409,7 @@ func TestUpdateTelegramChatID_Success(t *testing.T) {
 	t.Parallel()
 	svc, mock := newMockService(t)
 
-	mock.ExpectExec(`UPDATE users SET telegram_asset_chat_id`).
+	mock.ExpectExec("^" + regexp.QuoteMeta("UPDATE users SET telegram_asset_chat_id = ? WHERE id = ?") + "$").
 		WithArgs(int64(555), uint64(1)).
 		WillReturnResult(sqlmock.NewResult(0, 1))
 
@@ -421,7 +422,7 @@ func TestUpdateTelegramChatID_UserNotFound(t *testing.T) {
 	t.Parallel()
 	svc, mock := newMockService(t)
 
-	mock.ExpectExec(`UPDATE users SET telegram_sentinel_chat_id`).
+	mock.ExpectExec("^" + regexp.QuoteMeta("UPDATE users SET telegram_sentinel_chat_id = ? WHERE id = ?") + "$").
 		WithArgs(int64(555), uint64(999)).
 		WillReturnResult(sqlmock.NewResult(0, 0))
 
