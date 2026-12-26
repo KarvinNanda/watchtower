@@ -11,7 +11,7 @@ permissions:
   security-events: write
 
 jobs:
-  security:
+  backend-security:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
