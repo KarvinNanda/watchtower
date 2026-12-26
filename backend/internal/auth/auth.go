@@ -398,20 +398,19 @@ func (s *Service) getUserByEmail(ctx context.Context, email string) (*User, erro
 // telegram_sentinel_chat_id for userID depending on botType ("asset" or
 // "sentinel").
 func (s *Service) UpdateTelegramChatID(ctx context.Context, userID uint64, botType string, chatID int64) error {
-	var column string
+	// One constant query per bot: a column name cannot be a placeholder, and
+	// building the query with fmt.Sprintf is flagged by gosec G201.
+	var query string
 	switch botType {
 	case assetBotType:
-		column = "telegram_asset_chat_id"
+		query = `UPDATE users SET telegram_asset_chat_id = ? WHERE id = ?`
 	case sentinelBotType:
-		column = "telegram_sentinel_chat_id"
+		query = `UPDATE users SET telegram_sentinel_chat_id = ? WHERE id = ?`
 	default:
 		return ErrInvalidBotType
 	}
 
-	res, err := s.db.ExecContext(ctx,
-		fmt.Sprintf(`UPDATE users SET %s = ? WHERE id = ?`, column),
-		chatID, userID,
-	)
+	res, err := s.db.ExecContext(ctx, query, chatID, userID)
 	if err != nil {
 		log.Printf("[ERROR] UpdateTelegramChatID: update user %d: %v", userID, err)
 		return fmt.Errorf("update telegram chat id: %w", err)
