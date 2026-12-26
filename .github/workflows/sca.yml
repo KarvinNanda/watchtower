@@ -50,4 +50,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: backend/gosec-results.sarif
+          # Pinned to the category used before the job was renamed from
+          # "security" (#92), so code scanning keeps one history for gosec.
+          category: .github/workflows/sca.yml:security
         if: always()
